@@ -1,0 +1,10 @@
+python-dotenv==1.0.1
+requests==2.32.3
+PyGithub==2.4.0
+kaggle==2.2.4
+google-genai==2.18.0
+openai==3.0.0
+google-api-python-client==2.149.0
+google-auth-httplib2==0.2.0
+google-auth-oauthlib==1.2.1
+beautifulsoup4==4.12.3

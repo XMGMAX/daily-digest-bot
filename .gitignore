@@ -1,0 +1,23 @@
+# Environment
+venv/
+.env
+*.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Auth / tokens (from Gmail API, etc.)
+credentials.json
+token.json
+
+# State
+last_run.json
+
+# Logs
+*.log
+
+# OS
+.DS_Store
