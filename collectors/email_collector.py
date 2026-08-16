@@ -35,6 +35,16 @@ RELEVANT_KEYWORDS = [
 
 def _get_credentials() -> Credentials:
     creds = None
+
+    # In CI (GitHub Actions), there's no local token.json yet on a fresh
+    # checkout -- but GMAIL_TOKEN_JSON_B64 (a GitHub secret) contains the
+    # same token contents, base64-encoded. Write it to disk first so the
+    # rest of this function behaves identically to local runs.
+    if not os.path.exists(TOKEN_FILE) and os.getenv("GMAIL_TOKEN_JSON_B64"):
+        token_json = base64.b64decode(os.environ["GMAIL_TOKEN_JSON_B64"]).decode("utf-8")
+        with open(TOKEN_FILE, "w") as f:
+            f.write(token_json)
+
     if os.path.exists(TOKEN_FILE):
         creds = Credentials.from_authorized_user_file(TOKEN_FILE, SCOPES)
 
@@ -49,7 +59,11 @@ def _get_credentials() -> Credentials:
                     "project root."
                 )
             flow = InstalledAppFlow.from_client_secrets_file(CREDENTIALS_FILE, SCOPES)
-            creds = flow.run_local_server(port=0)
+            # prompt='consent' forces Google to always issue a refresh_token,
+            # even on re-authentication -- without this, re-running the OAuth
+            # flow a second time can silently omit it, which breaks headless
+            # (GitHub Actions) runs later since there's no refresh path.
+            creds = flow.run_local_server(port=0, prompt="consent", access_type="offline")
 
         with open(TOKEN_FILE, "w") as token:
             token.write(creds.to_json())
