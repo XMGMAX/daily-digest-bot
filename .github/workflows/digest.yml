@@ -1,0 +1,38 @@
+name: Daily Digest Bot
+
+on:
+  schedule:
+    # Twice daily: 8:00 AM and 8:00 PM IST (UTC+5:30)
+    # Cron times below are in UTC -- 8:00 AM IST = 2:30 UTC, 8:00 PM IST = 14:30 UTC
+    - cron: "30 2 * * *"
+    - cron: "30 14 * * *"
+  workflow_dispatch: {}  # allows manual "Run workflow" trigger from the Actions tab
+
+jobs:
+  run-digest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run digest pipeline
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          GITHUB_USERNAME: XMGMAX
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          LEETCODE_USERNAME: ${{ secrets.LEETCODE_USERNAME }}
+          GMAIL_ENABLED: ${{ secrets.GMAIL_ENABLED }}
+          GMAIL_TOKEN_JSON_B64: ${{ secrets.GMAIL_TOKEN_JSON_B64 }}
+        run: python main.py
