@@ -11,6 +11,11 @@ load_dotenv()
 
 def _get(key: str, required: bool = True, default: str = "") -> str:
     val = os.getenv(key, default)
+    if val:
+        # Strip whitespace/newlines -- GitHub Actions secrets (and copy-pasted
+        # values generally) can pick up a trailing newline, which breaks things
+        # like HTTP headers that don't allow raw newlines in their values.
+        val = val.strip()
     if required and not val:
         raise EnvironmentError(f"Missing required env var: {key}")
     return val
